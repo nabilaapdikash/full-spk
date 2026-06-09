@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPK myUnila — Universitas Lampung</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1a56db;--blue-dark:#073864;--blue-mid:#1d4ed8;
+  --bg:#F0F4F9;--white:#fff;--border:#E2E8F0;--border-light:#F1F5F9;
+  --t0:#0F172A;--t1:#334155;--t2:#475569;--t3:#64748B;--t4:#94A3B8;
+  --success:#059669;--success-bg:#D1FAE5;
+  --warn:#D97706;--warn-bg:#FEF3C7;
+  --danger:#DC2626;--danger-bg:#FEE2E2;
+  --sidebar-w:252px;--header-h:52px;
+  --grad:linear-gradient(135deg,#1a56db 0%,#073864 100%);
+  --card-shadow:0 1px 3px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.06);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--t0);display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+aside{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.logo{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0}
+.logo-text{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.logo-text span{color:var(--blue)}
+.logo-sub{font-size:8.5px;color:var(--t3);margin-top:1px;line-height:1.3}
+.nav-section{padding:10px 0 2px}
+.nav-label{font-size:8.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--t4);padding:0 16px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 16px;font-size:12px;color:var(--t2);cursor:pointer;text-decoration:none;position:relative;transition:background .12s,color .12s}
+.nav-item:hover{background:#F0F7FF;color:var(--blue)}
+.nav-item.active{background:#EEF5FD;color:var(--blue);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:3px;background:var(--blue);border-radius:0 3px 3px 0}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center}
+.nav-footer{margin-top:auto;padding:10px 16px;border-top:1px solid var(--border)}
+.nav-footer a{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--t3);text-decoration:none}
+.nav-footer a:hover{color:var(--blue)}
+.user-block{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.user-av{width:32px;height:32px;border-radius:8px;background:var(--grad);color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-nm{font-size:11.5px;font-weight:700;color:var(--t0)}
+.user-rl{font-size:9.5px;color:var(--t3)}
+
+/* ── MAIN ── */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:20}
+.hdr-title{font-size:12.5px;font-weight:600;color:var(--t0);white-space:nowrap}
+.hdr-sep{color:var(--border);font-size:18px;font-weight:100}
+.breadcrumb{font-size:11.5px;color:var(--t3)}
+.breadcrumb span{color:var(--blue);font-weight:500}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.notif-btn{position:relative;background:none;border:1px solid var(--border);border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--t2);display:flex;align-items:center;gap:5px;font-size:11.5px}
+.notif-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:1.5px solid #fff}
+.hdr-chip{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 10px 4px 4px}
+.hdr-av{width:26px;height:26px;border-radius:6px;background:var(--grad);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hdr-nm{font-size:11.5px;font-weight:600;line-height:1.3}
+.hdr-rl{font-size:9.5px;color:var(--t3);line-height:1.3}
+
+/* ── PAGE WRAPPER ── */
+.page-content{padding:18px 22px;max-width:1440px}
+section{scroll-margin-top:calc(var(--header-h) + 8px)}
+
+/* ── SECTION DIVIDER ── */
+.sec-div{display:flex;align-items:center;gap:10px;margin:28px 0 16px}
+.sec-div-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(148,163,184,.08),rgba(148,163,184,.45),transparent)}
+.sec-div-label{display:flex;align-items:center;gap:6px;background:var(--grad);color:#fff;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(11,94,168,.22);white-space:nowrap}
+.sec-heading{font-size:17px;font-weight:700;color:var(--t0);position:relative;display:inline-block;padding-bottom:6px;margin-bottom:3px}
+.sec-heading::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+.sec-sub{font-size:11px;color:var(--t3);margin-bottom:14px;line-height:1.55}
+
+/* ── STAT CARDS ── */
+.stat-card{border-radius:16px;padding:20px 18px 18px;position:relative;overflow:hidden;min-height:160px;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card .bubble1{position:absolute;top:-20px;right:-20px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+.stat-card .bubble2{position:absolute;bottom:-28px;left:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.stat-trend{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:99px;color:#fff;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;white-space:nowrap}
+.stat-icon{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.stat-val{font-size:38px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1;margin:10px 0 4px}
+.stat-lbl{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.95);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.stat-sub{font-size:9.5px;color:rgba(255,255,255,.65);line-height:1.4;margin-top:auto}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow);overflow:hidden}
+.card-hdr{background:var(--grad);color:#fff;font-size:12.5px;font-weight:700;padding:12px 16px;display:flex;align-items:center;gap:7px}
+.card-sub{font-size:10.5px;color:var(--t3);padding:8px 16px;background:#F8FAFC;border-bottom:1px solid var(--border-light)}
+.card-body{padding:14px 16px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+thead th{background:#F8FAFC;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t3);padding:10px 14px;text-align:left;border-bottom:2px solid var(--border-light);white-space:nowrap;cursor:pointer}
+thead th:hover{background:#F0F4F9}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background .1s}
+tbody tr:hover{background:#F0F7FF}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:11px 14px;font-size:12px;vertical-align:middle;color:var(--t1)}
+td.num{color:var(--t4);font-size:11px}
+td.bold{font-weight:600;color:var(--t0)}
+td.muted{color:var(--t3);font-size:11.5px}
+.tbl-header{padding:12px 16px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--white)}
+.tbl-title{font-size:12.5px;font-weight:700;color:var(--t0)}
+.tbl-actions{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pagination{padding:10px 16px;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between}
+.pg-info{font-size:11px;color:var(--t3)}
+.pg-btns{display:flex;gap:3px}
+.pg-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--white);font-size:11.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t3)}
+.pg-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+.pg-btn:hover:not(.active){border-color:var(--blue);color:var(--blue)}
+
+/* ── FORM CONTROLS ── */
+.sel{padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:11.5px;color:var(--t1);background:var(--white);outline:none;cursor:pointer;font-family:inherit}
+.sel:focus{border-color:var(--blue)}
+.inp{padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:11.5px;color:var(--t1);background:var(--white);outline:none;font-family:inherit;min-width:160px}
+.inp:focus{border-color:var(--blue)}
+.inp::placeholder{color:var(--t4)}
+.btn-exp{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--white);border:1.5px solid #CCE5F5;border-radius:7px;color:var(--blue);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .13s}
+.btn-exp:hover{background:#EEF5FC;border-color:var(--blue)}
+.btn-primary{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--blue);border:none;border-radius:7px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ── BADGES / CHIPS ── */
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.chip-s1{background:#DBEAFE;color:#1d4ed8}
+.chip-s2{background:#EDE9FE;color:#6d28d9}
+.chip-s3{background:#FCE7F3;color:#9d174d}
+.chip-d3{background:#FEF3C7;color:#92400e}
+.chip-d4{background:#DCFCE7;color:#166534}
+.chip-prof{background:#D1FAE5;color:#065f46}
+.chip-sp{background:#EFF6FF;color:#1e40af}
+.chip-green{background:#D1FAE5;color:#065F46}
+.chip-amber{background:#FEF3C7;color:#92400E}
+.chip-red{background:#FEE2E2;color:#991B1B}
+.chip-blue{background:#DBEAFE;color:#1e40af}
+.chip-gray{background:#F1F5F9;color:#475569}
+.chip-purple{background:#EDE9FE;color:#5b21b6}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
+.dot-green{background:#059669}
+.dot-gray{background:#94A3B8}
+
+/* ── ALERT BANNERS ── */
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:10px;margin-bottom:14px}
+.alert-blue{background:#EFF6FF;border-left:4px solid #2563EB}
+.alert-red{background:#FFF5F5;border-left:4px solid #DC2626}
+.alert-amber{background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #F59E0B;border-radius:0 10px 10px 0}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.alert-title{font-size:12px;font-weight:700;margin-bottom:3px}
+.alert-body{font-size:11px;color:var(--t2);line-height:1.6}
+
+/* ── GRID HELPERS ── */
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}
+.mb20{margin-bottom:20px}
+.mb24{margin-bottom:24px}
+
+/* ── ANALYSIS MINI CARDS ── */
+.ac-card{background:var(--white);border:1px solid var(--border-light);border-radius:14px;padding:16px;box-shadow:var(--card-shadow);transition:box-shadow .15s}
+.ac-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.ac-ic-box{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(0,0,0,.04);flex-shrink:0}
+.ac-lbl{font-size:11px;font-weight:600;color:var(--t1);margin-bottom:4px}
+.ac-val{font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}
+.ac-desc{font-size:10px;color:var(--t4);line-height:1.5}
+
+/* ── BIMBINGAN CHART BAR ── */
+.bimb-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-light)}
+.bimb-nm{font-size:11px;color:var(--t1);width:180px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bimb-bar-wrap{flex:1;height:18px;background:#F1F5F9;border-radius:4px;overflow:hidden;position:relative}
+.bimb-bar{height:100%;border-radius:4px;transition:width .4s}
+.bimb-num{font-size:11px;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+.bimb-badge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;flex-shrink:0}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid var(--border-light);margin-bottom:16px}
+.tab-btn{padding:8px 16px;font-size:12px;font-weight:600;color:var(--t3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn:hover:not(.active){color:var(--t1)}
+
+/* ── KTW PROGRESS ── */
+.ktw-bar-wrap{height:8px;background:#F1F5F9;border-radius:99px;overflow:hidden;margin-top:4px}
+.ktw-bar{height:100%;border-radius:99px}
+
+/* ── SCROLL BAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#94A3B8}
+
+/* ── DASHBOARD CHART GRID ── */
+.dash-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.dash-chart-full{grid-column:span 2}
+</style>
+</head>
+<body>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside>
+  <div class="logo">
+    <div class="logo-icon">SP</div>
+    <div>
+      <div class="logo-text">SPK <span>myUnila</span></div>
+      <div class="logo-sub">Universitas Lampung</div>
+    </div>
+  </div>
+
+  <div class="user-block">
+    <div class="user-av">PS</div>
+    <div>
+      <div class="user-nm">Prof. Dr. Sukirman</div>
+      <div class="user-rl">Pimpinan Universitas</div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Menu Utama</div>
+      <a class="nav-item active" href="#sec-dashboard">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Monitoring Dosen</div>
+      <a class="nav-item" href="#sec-dosen">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Data Dosen
+      </a>
+      <a class="nav-item" href="#sec-analisis">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 4-5"/></svg>
+        Analisis Kepegawaian
+      </a>
+      <a class="nav-item" href="#sec-aktivitas">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Aktivitas Dosen
+      </a>
+      <a class="nav-item" href="#sec-beban">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Beban Bimbingan
+      </a>
+      <a class="nav-item" href="#sec-publikasi">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 20h20M7 20V10M12 20V4M17 20v-7"/></svg>
+        EWS Publikasi
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Monitoring Mahasiswa</div>
+      <a class="nav-item" href="#sec-mahasiswa">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Data Mahasiswa
+      </a>
+      <a class="nav-item" href="#sec-anomali">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Anomali Status UKT
+        <span class="nav-badge">47</span>
+      </a>
+      <a class="nav-item" href="#sec-ews">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Early Warning DO
+        <span class="nav-badge">12</span>
+      </a>
+      <a class="nav-item" href="#sec-kelulusan">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Kelulusan Tepat Waktu
+      </a>
+    </div>
+  </nav>
+
+  <div class="nav-footer">
+    <a href="#">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3H7a2 2 0 00-2 2v14a2 2 0 002 2h8M17 16l4-4-4-4M11 12h10"/></svg>
+      Kembali ke Portal
+    </a>
+  </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<main>
+  <header>
+    <div class="hdr-title">Sistem Pendukung Keputusan Pimpinan Universitas Lampung</div>
+    <div class="hdr-sep">|</div>
+    <div class="breadcrumb">Beranda · <span id="breadLabel">Dashboard</span></div>
+    <div class="hdr-right">
+      <button class="notif-btn">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        5 Notifikasi
+        <span class="notif-dot"></span>
+      </button>
+      <div class="hdr-chip">
+        <div class="hdr-av">PS</div>
+        <div>
+          <div class="hdr-nm">Prof. Dr. Sukirman</div>
+          <div class="hdr-rl">Pimpinan</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-content">
+
+    <!-- ═══════════════════════════════
+         SECTION 1: DASHBOARD
+    ═══════════════════════════════ -->
+    <section id="sec-dashboard">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:28px;font-weight:800;color:#1e3a8a;line-height:1.2;margin-bottom:4px">Dashboard Monitoring Akademik</div>
+          <div style="font-size:11.5px;color:var(--t3)">Semester Genap 2025/2026 · Data real-time SIAKAD, Sister, PDDIKTI</div>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center">
+          <select class="sel"><option>2025/2026</option><option>2024/2025</option></select>
+          <select class="sel"><option>Genap</option><option>Ganjil</option></select>
+          <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor Data</button>
+        </div>
+      </div>
+
+      <!-- Monitoring Dosen label -->
+      <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:10px;padding-left:10px;border-left:3px solid var(--blue)">Monitoring Dosen</div>
+      <div class="grid-5 mb20">
+        <div class="stat-card" style="background:linear-gradient(145deg,#34d399,#10b981,#047857);box-shadow:0 6px 24px rgba(5,150,105,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">↑ 4% semester ini</span><div class="stat-icon">👨‍🏫</div></div><div class="stat-val">348</div><div class="stat-lbl">Total Dosen Aktif</div><div class="stat-sub">Semester Genap 2025/2026</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fb923c,#f97316,#c2410c);box-shadow:0 6px 24px rgba(249,115,22,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Perlu Tindak Lanjut</span><div class="stat-icon">⚠️</div></div><div class="stat-val">27</div><div class="stat-lbl">Tanpa Jabatan Fungsional</div><div class="stat-sub">Lebih dari 2 tahun belum diperbarui</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 6px 24px rgba(217,119,6,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Perlu Perhatian</span><div class="stat-icon">📅</div></div><div class="stat-val">19</div><div class="stat-lbl">Belum Kenaikan Pangkat</div><div class="stat-sub">Masa kerja lebih dari 10 tahun</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#a5b4fc,#818cf8,#4f46e5);box-shadow:0 6px 24px rgba(99,102,241,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Perlu Monitoring</span><div class="stat-icon">🎓</div></div><div class="stat-val">31</div><div class="stat-lbl">Dosen Tanpa Gelar S3</div><div class="stat-sub">Mengajar lebih dari 10 tahun</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#d8b4fe,#c084fc,#9333ea);box-shadow:0 6px 24px rgba(147,51,234,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Perlu Tindak Lanjut</span><div class="stat-icon">📖</div></div><div class="stat-val">14</div><div class="stat-lbl">Dosen Belum Bergelar S2</div><div class="stat-sub">Perlu percepatan studi lanjut</div></div>
+      </div>
+
+      <!-- Monitoring Mahasiswa label -->
+      <div style="display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--t3);margin-bottom:10px;padding-left:10px;border-left:3px solid var(--blue)">Monitoring Mahasiswa</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="mb20">
+        <div class="stat-card" style="background:linear-gradient(145deg,#1d6fc4,#1a56db,#073864);box-shadow:0 6px 24px rgba(11,94,168,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Aktif semester ini</span><div class="stat-icon">🎓</div></div><div class="stat-val">12.847</div><div class="stat-lbl">Total Mahasiswa Aktif</div><div class="stat-sub">Semester Genap 2025/2026</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#f87171,#ef4444,#b91c1c);box-shadow:0 6px 24px rgba(220,38,38,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">EWS Aktif</span><div class="stat-icon">🚨</div></div><div class="stat-val">12</div><div class="stat-lbl">Mahasiswa Risiko DO</div><div class="stat-sub">Dalam pemantauan ketat</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#5eead4,#14b8a6,#0d9488);box-shadow:0 6px 24px rgba(20,184,166,.22)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><span class="stat-trend">Target: 80%</span><div class="stat-icon">✅</div></div><div class="stat-val">78%</div><div class="stat-lbl">Kelulusan Tepat Waktu</div><div class="stat-sub">2% di bawah target nasional</div></div>
+      </div>
+
+      <!-- Dashboard Charts -->
+      <div class="dash-charts">
+        <div class="card"><div class="card-hdr">📊 Distribusi Jenjang Pendidikan Dosen</div><div class="card-sub">Komposisi tingkat pendidikan terakhir seluruh dosen aktif</div><div style="padding:12px 14px;height:210px;position:relative"><canvas id="cDosen"></canvas></div></div>
+        <div class="card"><div class="card-hdr">🚨 Early Warning Mahasiswa Berisiko DO</div><div class="card-sub">Distribusi mahasiswa bermasalah per semester akademik</div><div style="padding:12px 14px;height:210px;position:relative"><canvas id="cDO"></canvas></div></div>
+        <div class="card dash-chart-full"><div class="card-hdr">📈 Tren Kelulusan Tepat Waktu (KTW) — 5 Tahun</div><div class="card-sub">Persentase kelulusan tepat waktu per tahun akademik · Indikator efektivitas utama sistem monitoring</div><div style="padding:12px 14px;height:210px;position:relative"><canvas id="cKTW"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 2: DATA DOSEN
+    ═══════════════════════════════ -->
+    <section id="sec-dosen">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Data Dosen</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Data Dosen Aktif</div>
+      <div class="sec-sub">348 dosen aktif terdaftar semester ini · Klik baris untuk melihat profil lengkap</div>
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Daftar Dosen Aktif</div>
+          <div class="tbl-actions">
+            <input class="inp" placeholder="Cari nama / NIP..." style="min-width:150px">
+            <select class="sel"><option>Semua Fakultas</option><option>FMIPA</option><option>Teknik</option><option>Ekonomi & Bisnis</option><option>Hukum</option><option>FISIP</option><option>FKIP</option></select>
+            <select class="sel"><option>Semua Pendidikan</option><option>S1</option><option>S2</option><option>S3</option></select>
+            <select class="sel"><option>2025/2026</option><option>2024/2025</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Dosen</th><th>Fakultas</th><th>Pendidikan</th><th>Jabatan Fungsional</th><th>Masa Kerja</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="num">001</td><td class="bold">Dr. Ahmad Fauzi, M.Si. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FMIPA</td><td><span class="chip chip-s3">S3</span></td><td class="muted">Lektor Kepala</td><td class="muted">18 tahun</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="num">002</td><td class="bold">Siti Rahayu, S.Pd. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FKIP</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Belum Ada</td><td class="muted">3 tahun</td><td><span class="chip chip-amber">Perhatian</span></td></tr>
+              <tr><td class="num">003</td><td class="bold">Budi Santoso, M.Eng. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Asisten Ahli</td><td class="muted">5 tahun</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="num">004</td><td class="bold">Dewi Kurniawati, M.Sc. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ekonomi & Bisnis</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Belum Ada</td><td class="muted">2.5 tahun</td><td><span class="chip chip-red">Peringatan</span></td></tr>
+              <tr><td class="num">005</td><td class="bold">Prof. Hendra Wijaya, Ph.D. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Hukum</td><td><span class="chip chip-s3">S3</span></td><td class="muted">Profesor</td><td class="muted">24 tahun</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="num">006</td><td class="bold">Rina Susanti, M.Hum. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FISIP</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Lektor</td><td class="muted">11 tahun</td><td><span class="chip chip-amber">Perlu S3</span></td></tr>
+              <tr><td class="num">007</td><td class="bold">Agus Prasetyo, M.T. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Belum Ada</td><td class="muted">2.8 tahun</td><td><span class="chip chip-red">Peringatan</span></td></tr>
+              <tr><td class="num">008</td><td class="bold">Nining Hartati, M.Pd. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FKIP</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Asisten Ahli</td><td class="muted">7 tahun</td><td><span class="chip chip-amber">Pantau S3</span></td></tr>
+              <tr><td class="num">009</td><td class="bold">dr. Wahyu Hidayat, Sp.JP. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Kedokteran</td><td><span class="chip chip-sp">Spesialis</span></td><td class="muted">Lektor</td><td class="muted">9 tahun</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="num">010</td><td class="bold">drg. Annisa Permata, Sp.KG. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Kedokteran Gigi</td><td><span class="chip chip-prof">Profesi</span></td><td class="muted">Asisten Ahli</td><td class="muted">4 tahun</td><td><span class="chip chip-green">Normal</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–10 dari 348 data</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button><button class="pg-btn">3</button><button class="pg-btn">›</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 3: ANALISIS KEPEGAWAIAN
+    ═══════════════════════════════ -->
+    <section id="sec-analisis">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 4-5"/></svg>Analisis Kepegawaian</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Analisis Kepegawaian</div>
+      <div class="sec-sub">Identifikasi dan monitoring dosen berdasarkan kriteria kepegawaian yang memerlukan perhatian khusus</div>
+
+      <div class="grid-5 mb16">
+        <div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="ac-ic-box">⚠️</div><span class="chip chip-amber">Peringatan</span></div><div class="ac-lbl">Pendidikan &lt; S2</div><div class="ac-val" style="color:#D97706">14</div><div class="ac-desc">Belum memenuhi standar minimum S2</div></div>
+        <div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="ac-ic-box">🚨</div><span class="chip chip-red">Kritis</span></div><div class="ac-lbl">Tanpa Jabfung >2th</div><div class="ac-val" style="color:#DC2626">27</div><div class="ac-desc">Alert otomatis 6 bulan sebelum batas</div></div>
+        <div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="ac-ic-box">📅</div><span class="chip chip-blue">Monitor</span></div><div class="ac-lbl">Kenaikan Pangkat >10th</div><div class="ac-val" style="color:var(--t0)">19</div><div class="ac-desc">Alert 3 tahun sebelum batas waktu</div></div>
+        <div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="ac-ic-box">📚</div><span class="chip chip-amber">Perhatian</span></div><div class="ac-lbl">Tanpa S3 >10th</div><div class="ac-val" style="color:#D97706">31</div><div class="ac-desc">Masa kerja 10+ tahun, belum S3</div></div>
+        <div class="ac-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="ac-ic-box">🎓</div><span class="chip chip-blue">Pantau</span></div><div class="ac-lbl">S3 >5th Belum Selesai</div><div class="ac-val" style="color:var(--blue)">8</div><div class="ac-desc">Studi S3 lebih dari 5 tahun</div></div>
+      </div>
+
+      <div class="alert alert-blue mb16"><div class="alert-icon">⏰</div><div><div class="alert-title">Alert Otomatis Aktif</div><div class="alert-body">Sistem mengirim notifikasi kepada dosen dan pimpinan <b>3 tahun sebelum</b> batas kenaikan pangkat dan <b>6 bulan sebelum</b> batas jabfung.</div></div></div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Dosen yang Memerlukan Tindak Lanjut</div>
+          <div class="tbl-actions">
+            <select class="sel"><option>Semua Kategori</option><option>Belum S2</option><option>Tanpa Jabfung</option><option>Kenaikan Pangkat</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Dosen</th><th>Fakultas</th><th>Masa Kerja</th><th>Pendidikan</th><th>Kategori</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Siti Rahayu, S.Pd. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FKIP</td><td class="muted">3 tahun</td><td><span class="chip chip-s1">S1</span></td><td><span class="chip chip-amber">Perhatian</span></td></tr>
+              <tr><td class="num">2</td><td class="bold">Dewi Kurniawati, M.Sc. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ekonomi & Bisnis</td><td class="muted">2.5 tahun</td><td><span class="chip chip-s2">S2</span></td><td><span class="chip chip-red">Peringatan</span></td></tr>
+              <tr><td class="num">3</td><td class="bold">Agus Prasetyo, M.T. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik</td><td class="muted">2.8 tahun</td><td><span class="chip chip-s2">S2</span></td><td><span class="chip chip-red">Peringatan</span></td></tr>
+              <tr><td class="num">4</td><td class="bold">Rina Susanti, M.Hum. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FISIP</td><td class="muted">11 tahun</td><td><span class="chip chip-s2">S2</span></td><td><span class="chip chip-amber">Perlu S3</span></td></tr>
+              <tr><td class="num">5</td><td class="bold">Nining Hartati, M.Pd. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FKIP</td><td class="muted">7 tahun</td><td><span class="chip chip-s2">S2</span></td><td><span class="chip chip-blue">Pantau S3</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–5 dari 27 data</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 4: AKTIVITAS DOSEN
+    ═══════════════════════════════ -->
+    <section id="sec-aktivitas">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Aktivitas Dosen</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Aktivitas Dosen</div>
+      <div class="sec-sub">Monitoring beban mengajar (SKS) dan rekam jejak publikasi ilmiah per dosen</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px" class="mb20">
+        <div class="card"><div class="card-hdr">📚 Beban Mengajar (SKS) per Semester — per Fakultas</div><div class="card-sub">Rata-rata SKS mengajar dosen per periode semester, dikelompokkan per fakultas</div><div style="padding:14px 16px;height:260px;position:relative"><canvas id="cSKS"></canvas></div></div>
+        <div class="card"><div class="card-hdr">📝 Tren Publikasi Ilmiah</div><div class="card-sub">Jumlah publikasi nasional dan internasional per tahun</div><div style="padding:14px 16px;height:220px;position:relative"><canvas id="cPub"></canvas></div></div>
+      </div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Riwayat Mengajar &amp; Publikasi Dosen</div>
+          <div class="tbl-actions">
+            <select class="sel"><option value="">Semua Status</option><option>Normal</option><option>Peringatan</option><option>Perhatian</option></select>
+            <select class="sel"><option value="">Semua Fakultas</option><option>FMIPA</option><option>Teknik</option><option>Hukum</option></select>
+            <input class="inp" placeholder="Cari nama dosen..." style="min-width:150px">
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Dosen</th><th>Fakultas</th><th>Status</th><th>SKS Mengajar</th><th>Jml Publikasi</th><th>Pub. Terakhir</th><th>Batas Publikasi</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Dr. Ahmad Fauzi, M.Si.</td><td class="muted">FMIPA</td><td><span class="chip chip-green">Normal</span></td><td class="muted">9</td><td style="font-weight:700;color:var(--success)">3</td><td class="muted">Nov 2023</td><td class="muted">Nov 2026</td></tr>
+              <tr><td class="num">2</td><td class="bold">Budi Santoso, M.Eng.</td><td class="muted">Teknik</td><td><span class="chip chip-green">Normal</span></td><td class="muted">6</td><td style="font-weight:700;color:var(--success)">6</td><td class="muted">Mar 2024</td><td class="muted">Mar 2027</td></tr>
+              <tr><td class="num">3</td><td class="bold">Prof. Hendra Wijaya, Ph.D.</td><td class="muted">Hukum</td><td><span class="chip chip-green">Normal</span></td><td class="muted">12</td><td style="font-weight:700;color:var(--success)">5</td><td class="muted">Feb 2024</td><td class="muted">Feb 2027</td></tr>
+              <tr><td class="num">4</td><td class="bold">Agus Prasetyo, M.T.</td><td class="muted">Teknik</td><td><span class="chip chip-red">Peringatan</span></td><td class="muted">6</td><td style="font-weight:700;color:var(--danger)">0</td><td class="muted">—</td><td class="muted">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–4 dari 348 data</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 5: BEBAN BIMBINGAN
+    ═══════════════════════════════ -->
+    <section id="sec-beban">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Beban Bimbingan Dosen</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Monitoring Beban Bimbingan Dosen</div>
+      <div class="sec-sub">Distribusi beban bimbingan mahasiswa per dosen — sistem monitoring ketidakmerataan terintegrasi</div>
+
+      <div class="alert alert-amber mb16"><div class="alert-icon">⚠️</div><div><div class="alert-title">Ketidakmerataan Beban Bimbingan</div><div class="alert-body">Beberapa dosen membimbing terlalu banyak mahasiswa sementara yang lain sangat sedikit, berdampak langsung pada <b>lama studi mahasiswa</b> dan <b>Kelulusan Tepat Waktu (KTW)</b>.</div></div></div>
+
+      <div class="grid-4 mb20">
+        <div class="stat-card" style="background:linear-gradient(145deg,#1d6fc4,#1a56db,#073864);box-shadow:0 8px 28px rgba(11,94,168,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">👨‍🏫</div></div><div class="stat-lbl">Rata-rata Bimbingan</div><div class="stat-val">8.2</div><div class="stat-sub">mahasiswa per dosen</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#f87171,#ef4444,#b91c1c);box-shadow:0 8px 28px rgba(220,38,38,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><span class="stat-trend" style="color:#f87171">Tinggi</span><div class="stat-icon">🔴</div></div><div class="stat-lbl">Beban Tinggi (&gt;15 mhs)</div><div class="stat-val">12</div><div class="stat-sub">dosen kelebihan beban bimbingan</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 8px 28px rgba(217,119,6,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><span class="stat-trend" style="color:#fcd34d">Rendah</span><div class="stat-icon">🟡</div></div><div class="stat-lbl">Beban Rendah (&lt;3 mhs)</div><div class="stat-val">18</div><div class="stat-sub">dosen kurang beban bimbingan</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#34d399,#10b981,#047857);box-shadow:0 8px 28px rgba(5,150,105,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><span class="stat-trend" style="color:#34d399">Ideal</span><div class="stat-icon">✅</div></div><div class="stat-lbl">Beban Ideal (5–12 mhs)</div><div class="stat-val">318</div><div class="stat-sub">dosen dalam rentang ideal</div></div>
+      </div>
+
+      <!-- Grafik Bimbingan -->
+      <div class="card mb16">
+        <div class="card-hdr">📊 Grafik Beban Bimbingan per Dosen</div>
+        <div class="card-sub">Garis vertikal = batas ideal (12 mahasiswa). Warna merah = tinggi, hijau = ideal, kuning = rendah</div>
+        <div style="padding:16px">
+          <div id="bimbGrafik">
+            <!-- rows rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Beban Bimbingan -->
+      <div class="card mb16">
+        <div class="tbl-header">
+          <div class="tbl-title">Detail Beban Bimbingan</div>
+          <div class="tbl-actions">
+            <select class="sel"><option>Semua Jenjang</option><option>S1</option><option>S2</option><option>S3</option><option>D3</option></select>
+            <select class="sel"><option>Semua Prodi</option><option>Teknik Sipil</option><option>FMIPA</option><option>Hukum</option></select>
+            <select class="sel"><option>Semua Kategori</option><option>Tinggi</option><option>Ideal</option><option>Rendah</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Dosen</th><th>Program Studi</th><th>Jenjang</th><th>Total Bimbingan</th><th>Aktif</th><th>Selesai</th><th>Kategori Beban</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Agus Prasetyo, M.T.</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-s1">S1</span></td><td style="font-weight:700">19</td><td>15</td><td>4</td><td><span class="chip chip-red">Tinggi</span></td></tr>
+              <tr><td class="num">2</td><td class="bold">Dr. Ahmad Fauzi, M.Si.</td><td class="muted">Magister Matematika</td><td><span class="chip chip-s2">S2</span></td><td style="font-weight:700">17</td><td>12</td><td>5</td><td><span class="chip chip-red">Tinggi</span></td></tr>
+              <tr><td class="num">3</td><td class="bold">Dr. Iwan Saputra, M.Sc.</td><td class="muted">Magister Teknik Sipil</td><td><span class="chip chip-s2">S2</span></td><td style="font-weight:700">16</td><td>14</td><td>2</td><td><span class="chip chip-red">Tinggi</span></td></tr>
+              <tr><td class="num">4</td><td class="bold">Prof. Hendra Wijaya, Ph.D.</td><td class="muted">Ilmu Hukum</td><td><span class="chip chip-s3">S3</span></td><td style="font-weight:700">11</td><td>8</td><td>3</td><td><span class="chip chip-green">Ideal</span></td></tr>
+              <tr><td class="num">5</td><td class="bold">Rina Susanti, M.Hum.</td><td class="muted">Ilmu Komunikasi</td><td><span class="chip chip-s1">S1</span></td><td style="font-weight:700">9</td><td>7</td><td>2</td><td><span class="chip chip-green">Ideal</span></td></tr>
+              <tr><td class="num">6</td><td class="bold">Budi Santoso, M.Eng.</td><td class="muted">Teknik Mesin</td><td><span class="chip chip-s1">S1</span></td><td style="font-weight:700">8</td><td>6</td><td>2</td><td><span class="chip chip-green">Ideal</span></td></tr>
+              <tr><td class="num">7</td><td class="bold">Dewi Kurniawati, M.Sc.</td><td class="muted">D3 Akuntansi</td><td><span class="chip chip-d3">D3</span></td><td style="font-weight:700">6</td><td>5</td><td>1</td><td><span class="chip chip-green">Ideal</span></td></tr>
+              <tr><td class="num">8</td><td class="bold">Nining Hartati, M.Pd.</td><td class="muted">Magister Pend. Matematika</td><td><span class="chip chip-s2">S2</span></td><td style="font-weight:700">4</td><td>4</td><td>0</td><td><span class="chip chip-green">Ideal</span></td></tr>
+              <tr><td class="num">9</td><td class="bold">Siti Rahayu, S.Pd.</td><td class="muted">Pendidikan Biologi</td><td><span class="chip chip-s1">S1</span></td><td style="font-weight:700">2</td><td>2</td><td>0</td><td><span class="chip chip-amber">Rendah</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–9 dari 348 dosen</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+
+      <!-- Detail Mahasiswa Bimbingan -->
+      <div class="card mb20" style="border-top:3px solid var(--blue)">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-light);background:#fafffe">
+          <button class="btn-exp" style="display:flex;align-items:center;gap:5px"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Kembali</button>
+          <div style="width:1px;height:18px;background:var(--border)"></div>
+          <div style="font-size:12.5px;color:var(--t3)">Detail Beban Bimbingan · <strong style="color:var(--blue)">Agus Prasetyo, M.T.</strong></div>
+          <div style="margin-left:auto;display:flex;gap:7px">
+            <select class="sel"><option>Semua Status</option><option>Aktif</option><option>Selesai</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Mahasiswa</th><th>NIM</th><th>Program Studi</th><th>Semester</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Bagas Surya</td><td class="muted">2021044001</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">5</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">2</td><td class="bold">Hendra Kurniawan</td><td class="muted">2022044002</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">2</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">3</td><td class="bold">Rizal Firmansyah</td><td class="muted">2021044003</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">6</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">4</td><td class="bold">Dian Permata</td><td class="muted">2020044004</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">8</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">5</td><td class="bold">Andika Putra</td><td class="muted">2021044005</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">5</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">6</td><td class="bold">Yusuf Ramadhan</td><td class="muted">2020044006</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">7</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">7</td><td class="bold">Fitri Handayani</td><td class="muted">2022044007</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">3</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">8</td><td class="bold">Eko Prasetyo</td><td class="muted">2021044008</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">6</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">9</td><td class="bold">Larasati Dewi</td><td class="muted">2020044009</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">8</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">10</td><td class="bold">Surya Dinata</td><td class="muted">2023044010</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">1</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">11</td><td class="bold">Nanda Wijaya</td><td class="muted">2020044011</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-blue">9</span></td><td><span style="color:var(--success);font-weight:600;font-size:11px"><span class="dot dot-green"></span>Aktif</span></td></tr>
+              <tr><td class="num">12</td><td class="bold">Indah Lestari</td><td class="muted">2018044016</td><td class="muted">Teknik Sipil</td><td><span class="chip chip-gray">13</span></td><td><span style="color:var(--t4);font-weight:600;font-size:11px"><span class="dot dot-gray"></span>Selesai</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–12 dari 19 mahasiswa</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 6: EWS PUBLIKASI
+    ═══════════════════════════════ -->
+    <section id="sec-publikasi">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 20h20M7 20V10M12 20V4M17 20v-7"/></svg>EWS Publikasi Dosen</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Early Warning System Publikasi — Kewajiban Publikasi Profesor &amp; Lektor Kepala</div>
+      <div class="sec-sub">Monitoring kewajiban publikasi ilmiah Guru Besar (Profesor) setiap 3 tahun sekali</div>
+
+      <div class="alert alert-red mb16"><div class="alert-icon">🚨</div><div><div class="alert-title">Kewajiban Publikasi Profesor Tidak Terpantau</div><div class="alert-body">Profesor wajib mempublikasikan karya ilmiah setiap <b>3 tahun</b>. Tanpa monitoring otomatis, banyak yang terlambat dan berisiko kehilangan tunjangan jabatan.</div></div></div>
+
+      <div class="grid-4 mb20">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1d6fc4,#1a56db,#073864);box-shadow:0 4px 20px rgba(0,0,0,.15)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">🎓</div></div><div class="stat-lbl">Total Guru Besar Aktif</div><div class="stat-val">42</div><div class="stat-sub">Profesor aktif di UNILA</div></div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#34d399,#10b981,#047857);box-shadow:0 4px 20px rgba(0,0,0,.15)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Aman</span><div class="stat-icon">✅</div></div><div class="stat-lbl">Kewajiban Terpenuhi</div><div class="stat-val">28</div><div class="stat-sub">Sudah publikasi ≤3 tahun ini</div></div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 4px 20px rgba(0,0,0,.15)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Segera</span><div class="stat-icon">⏰</div></div><div class="stat-lbl">Mendekati Batas (&lt;1 Tahun)</div><div class="stat-val">9</div><div class="stat-sub">Perlu segera publikasi</div></div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#f87171,#ef4444,#b91c1c);box-shadow:0 4px 20px rgba(0,0,0,.15)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Kritis</span><div class="stat-icon">🚨</div></div><div class="stat-lbl">Melewati Batas 3 Tahun</div><div class="stat-val">5</div><div class="stat-sub">Berisiko kehilangan tunjangan</div></div>
+      </div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Daftar Profesor — Status Publikasi</div>
+          <div class="tbl-actions">
+            <select class="sel"><option>Semua Fakultas</option><option>Hukum</option><option>FMIPA</option><option>Teknik</option></select>
+            <select class="sel"><option>Semua Status</option><option>Aman</option><option>Perhatian</option><option>Peringatan</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama Profesor</th><th>Fakultas</th><th>Status</th><th>Total Publikasi</th><th>Publikasi Terakhir</th><th>Batas Publikasi</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Prof. Hendra Wijaya, Ph.D. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Hukum</td><td><span class="chip chip-green">Aman</span></td><td style="font-weight:700">12</td><td class="muted">Jan 2025</td><td class="muted">Jan 2028</td></tr>
+              <tr><td class="num">2</td><td class="bold">Prof. Sari Kusuma, Ph.D. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FMIPA</td><td><span class="chip chip-red">Peringatan</span></td><td style="font-weight:700">7</td><td class="muted">Mar 2022</td><td style="font-weight:700;color:var(--danger)">Mar 2025 ⚠️</td></tr>
+              <tr><td class="num">3</td><td class="bold">Prof. Ahmad Subhan, M.Sc. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik</td><td><span class="chip chip-amber">Perhatian</span></td><td style="font-weight:700">9</td><td class="muted">Nov 2024</td><td class="muted">Nov 2027</td></tr>
+              <tr><td class="num">4</td><td class="bold">Prof. Diana Lestari, Ph.D. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ekonomi</td><td><span class="chip chip-red">Peringatan</span></td><td style="font-weight:700">5</td><td class="muted">Feb 2021</td><td style="font-weight:700;color:var(--danger)">Feb 2024 ⚠️</td></tr>
+              <tr><td class="num">5</td><td class="bold">Prof. Bambang Riyadi, Ph.D. <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FISIP</td><td><span class="chip chip-amber">Perhatian</span></td><td style="font-weight:700">8</td><td class="muted">Jun 2024</td><td class="muted">Jun 2027</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–5 dari 42 profesor</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 7: DATA MAHASISWA
+    ═══════════════════════════════ -->
+    <section id="sec-mahasiswa">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Data Mahasiswa</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Data Mahasiswa Aktif</div>
+      <div class="sec-sub">12.847 mahasiswa aktif terdaftar semester ini · Klik baris untuk melihat profil lengkap</div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Daftar Mahasiswa</div>
+          <div class="tbl-actions">
+            <input class="inp" placeholder="Cari nama / NPM..." style="min-width:150px">
+            <select class="sel"><option>Semua Semester</option><option>Sem 1–2</option><option>Sem 3–4</option><option>Sem 5–6</option><option>Sem 7+</option></select>
+            <select class="sel"><option>Semua Status</option><option>Normal</option><option>Perhatian</option><option>SP1</option><option>SP2</option></select>
+            <select class="sel"><option>Semua Jenjang</option><option>S1</option><option>S2</option><option>S3</option><option>D3</option><option>Profesi</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>NPM</th><th>Nama Mahasiswa</th><th>Fakultas / Prodi</th><th>Jenjang</th><th>Sem</th><th>IPK</th><th>SKS</th><th>Dosen PA</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="muted">2021012001</td><td class="bold">Rizky Pratama <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik / T. Informatika</td><td><span class="chip chip-s1">S1</span></td><td>6</td><td style="font-weight:700;color:var(--success)">3.72</td><td>96</td><td class="muted" style="font-size:11px">Dr. Ahmad Fauzi</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="muted">2020033044</td><td class="bold">Anisa Putri <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ekonomi / Manajemen</td><td><span class="chip chip-s1">S1</span></td><td>8</td><td style="font-weight:700;color:var(--danger)">1.85</td><td>96</td><td class="muted" style="font-size:11px">Dewi Kurniawati</td><td><span class="chip chip-red">SP2</span></td></tr>
+              <tr><td class="muted">2022011089</td><td class="bold">Fajar Nugroho <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FMIPA / Matematika</td><td><span class="chip chip-s1">S1</span></td><td>4</td><td style="font-weight:700;color:var(--warn)">2.95</td><td>64</td><td class="muted" style="font-size:11px">—</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="muted">2020055012</td><td class="bold">Lestari Dewi <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Hukum / Ilmu Hukum</td><td><span class="chip chip-s1">S1</span></td><td>8</td><td style="font-weight:700;color:var(--success)">3.41</td><td>108</td><td class="muted" style="font-size:11px">Prof. Hendra Wijaya</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="muted">2021044077</td><td class="bold">Bagas Surya <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik / T. Sipil</td><td><span class="chip chip-s1">S1</span></td><td>5</td><td style="font-weight:700;color:var(--danger)">1.70</td><td>48</td><td class="muted" style="font-size:11px">Agus Prasetyo</td><td><span class="chip chip-red">SP1</span></td></tr>
+              <tr><td class="muted">2020022019</td><td class="bold">Maya Sari <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FISIP / Ilmu Komunikasi</td><td><span class="chip chip-s1">S1</span></td><td>8</td><td style="font-weight:700;color:var(--warn)">2.10</td><td>100</td><td class="muted" style="font-size:11px">Rina Susanti</td><td><span class="chip chip-amber">Perhatian</span></td></tr>
+              <tr><td class="muted">2023001055</td><td class="bold">Dimas Aditya <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Kedokteran / Profesi</td><td><span class="chip chip-prof">Profesi</span></td><td>2</td><td style="font-weight:700;color:var(--success)">3.55</td><td>24</td><td class="muted" style="font-size:11px">—</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="muted">2022060011</td><td class="bold">Salsabila Nurdiana <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ekonomi / Perpajakan</td><td><span class="chip chip-d3">D3</span></td><td>3</td><td style="font-weight:700;color:var(--success)">3.40</td><td>54</td><td class="muted" style="font-size:11px">Dewi Kurniawati</td><td><span class="chip chip-green">Normal</span></td></tr>
+              <tr><td class="muted">2019077034</td><td class="bold">Wulandari Putri <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Hukum / Ilmu Hukum</td><td><span class="chip chip-s1">S1</span></td><td>10</td><td style="font-weight:700;color:var(--warn)">2.88</td><td>130</td><td class="muted" style="font-size:11px">Prof. Hendra Wijaya</td><td><span class="chip chip-amber">Perhatian</span></td></tr>
+              <tr><td class="muted">2021090021</td><td class="bold">Eki Prastowo <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">FMIPA / Matematika</td><td><span class="chip chip-s1">S1</span></td><td>4</td><td style="font-weight:700;color:var(--success)">3.05</td><td>62</td><td class="muted" style="font-size:11px">Dr. Ahmad Fauzi</td><td><span class="chip chip-green">Normal</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–10 dari 12.847 data</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button><button class="pg-btn">3</button><button class="pg-btn">›</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 8: ANOMALI STATUS UKT
+    ═══════════════════════════════ -->
+    <section id="sec-anomali">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Anomali Status UKT</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Monitoring Pembayaran UKT Mahasiswa</div>
+      <div class="sec-sub">Mahasiswa tercatat "Aktif" di SIAKAD namun tidak membayar UKT selama beberapa semester</div>
+
+      <div class="grid-3 mb16">
+        <div class="stat-card" style="background:linear-gradient(145deg,#f87171,#ef4444,#b91c1c);box-shadow:0 8px 28px rgba(220,38,38,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">⚠️</div></div><div class="stat-lbl">Total Kasus Ditemukan</div><div class="stat-val">47</div><div class="stat-sub">Mahasiswa aktif tanpa UKT</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 8px 28px rgba(217,119,6,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">📅</div></div><div class="stat-lbl">Rata-rata Tidak Bayar</div><div class="stat-val">3.7</div><div class="stat-sub">semester berturut-turut</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#1d6fc4,#1a56db,#073864);box-shadow:0 8px 28px rgba(11,94,168,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">💰</div></div><div class="stat-lbl">Estimasi Tunggakan Total</div><div class="stat-val" style="font-size:28px">Rp 847 Jt</div><div class="stat-sub">Estimasi keseluruhan kasus</div></div>
+      </div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Daftar Anomali Status UKT</div>
+          <div class="tbl-actions">
+            <select class="sel"><option>Semua Prodi</option><option>Manajemen</option><option>Teknik Sipil</option><option>Ilmu Hukum</option></select>
+            <select class="sel"><option>Semua Angkatan</option><option>2019</option><option>2020</option><option>2021</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>NPM</th><th>Nama Mahasiswa</th><th>Program Studi</th><th>Angkatan</th><th>Status SIAKAD</th><th>Sem. Terakhir Bayar</th><th>Sem Menunggak</th><th>Total Tunggakan</th><th>Aksi</th></tr></thead>
+            <tbody>
+              <tr><td class="muted">2019012034</td><td class="bold">Ahmad Rifai</td><td class="muted">Manajemen</td><td class="muted">2019</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Genap 2022/2023</td><td style="font-weight:700;color:var(--danger)">4</td><td style="font-weight:700;color:var(--danger);font-size:11.5px">Rp 21.200.000</td><td><span class="chip chip-red">Perlu Verifikasi</span></td></tr>
+              <tr><td class="muted">2020033091</td><td class="bold">Bintang Cahaya</td><td class="muted">Teknik Sipil</td><td class="muted">2020</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Ganjil 2023/2024</td><td style="font-weight:700;color:var(--danger)">3</td><td style="font-weight:700;color:var(--danger);font-size:11.5px">Rp 18.600.000</td><td><span class="chip chip-red">Perlu Verifikasi</span></td></tr>
+              <tr><td class="muted">2019045011</td><td class="bold">Citra Dewi</td><td class="muted">Ilmu Hukum</td><td class="muted">2019</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Ganjil 2023/2024</td><td style="font-weight:700;color:var(--warn)">3</td><td style="font-weight:700;color:var(--warn);font-size:11.5px">Rp 15.900.000</td><td><span class="chip chip-amber">Pantau</span></td></tr>
+              <tr><td class="muted">2020011077</td><td class="bold">Dani Pratama</td><td class="muted">Kimia</td><td class="muted">2020</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Genap 2021/2022</td><td style="font-weight:700;color:var(--danger)">5</td><td style="font-weight:700;color:var(--danger);font-size:11.5px">Rp 26.500.000</td><td><span class="chip chip-red">Perlu Verifikasi</span></td></tr>
+              <tr><td class="muted">2021023041</td><td class="bold">Eka Pertiwi</td><td class="muted">Pend. Biologi</td><td class="muted">2021</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Genap 2023/2024</td><td style="font-weight:700;color:var(--warn)">2</td><td style="font-weight:700;color:var(--warn);font-size:11.5px">Rp 10.400.000</td><td><span class="chip chip-amber">Pantau</span></td></tr>
+              <tr><td class="muted">2019031088</td><td class="bold">Fajar Setiawan</td><td class="muted">T. Informatika</td><td class="muted">2019</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Ganjil 2022/2023</td><td style="font-weight:700;color:var(--danger)">5</td><td style="font-weight:700;color:var(--danger);font-size:11.5px">Rp 28.750.000</td><td><span class="chip chip-red">Perlu Verifikasi</span></td></tr>
+              <tr><td class="muted">2019056003</td><td class="bold">Indah Lestari</td><td class="muted">Manajemen</td><td class="muted">2019</td><td><span class="chip chip-green">Aktif</span></td><td class="muted">Genap 2021/2022</td><td style="font-weight:700;color:var(--danger)">6</td><td style="font-weight:700;color:var(--danger);font-size:11.5px">Rp 33.600.000</td><td><span class="chip chip-red">Perlu Verifikasi</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–7 dari 47 kasus</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 9: EARLY WARNING DO
+    ═══════════════════════════════ -->
+    <section id="sec-ews">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>Early Warning DO</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Early Warning System — Mahasiswa Berisiko Drop Out</div>
+      <div class="sec-sub">Monitoring mahasiswa dengan IPK rendah, surat peringatan aktif, dan potensi putus studi</div>
+
+      <div class="grid-4 mb16">
+        <div class="stat-card" style="background:linear-gradient(145deg,#f87171,#ef4444,#b91c1c);box-shadow:0 8px 28px rgba(220,38,38,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Kritis</span><div class="stat-icon">🚨</div></div><div class="stat-lbl">Status SP2</div><div class="stat-val">5</div><div class="stat-sub">Surat Peringatan ke-2</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fb923c,#f97316,#c2410c);box-shadow:0 8px 28px rgba(249,115,22,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Perhatian</span><div class="stat-icon">⚠️</div></div><div class="stat-lbl">Status SP1</div><div class="stat-val">7</div><div class="stat-sub">Surat Peringatan ke-1</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 8px 28px rgba(217,119,6,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Pantau</span><div class="stat-icon">📊</div></div><div class="stat-lbl">IPK &lt; 2.0</div><div class="stat-val">12</div><div class="stat-sub">Mahasiswa IPK rendah</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#1d6fc4,#1a56db,#073864);box-shadow:0 8px 28px rgba(11,94,168,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">Total</span><div class="stat-icon">📋</div></div><div class="stat-lbl">Total dalam Pemantauan</div><div class="stat-val">12</div><div class="stat-sub">Terpantau aktif semester ini</div></div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active">🚨 SP2 — Surat Peringatan ke-2 <span class="chip chip-red" style="font-size:9.5px;padding:1px 6px">5</span></button>
+        <button class="tab-btn">⚠️ SP1 — Surat Peringatan ke-1 <span class="chip chip-amber" style="font-size:9.5px;padding:1px 6px">7</span></button>
+      </div>
+
+      <div class="card mb20">
+        <div class="tbl-header">
+          <div class="tbl-title">Mahasiswa Status SP2 — Berisiko Tinggi</div>
+          <div class="tbl-actions">
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>NPM</th><th>Nama</th><th>Prodi</th><th>Sem</th><th>IPK</th><th>SKS</th><th>Dosen PA</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="muted">2020033044</td><td class="bold">Anisa Putri <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Manajemen</td><td>8</td><td style="font-weight:700;color:var(--danger)">1.85</td><td>96</td><td class="muted" style="font-size:11px">Dewi Kurniawati</td><td><span class="chip chip-red">SP2</span></td></tr>
+              <tr><td class="muted">2021044077</td><td class="bold">Bagas Surya <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Teknik Sipil</td><td>5</td><td style="font-weight:700;color:var(--danger)">1.70</td><td>48</td><td class="muted" style="font-size:11px">Agus Prasetyo</td><td><span class="chip chip-red">SP2</span></td></tr>
+              <tr><td class="muted">2020022019</td><td class="bold">Maya Sari <span style="font-size:9px;color:var(--t4)">👆 Profil</span></td><td class="muted">Ilmu Komunikasi</td><td>8</td><td style="font-weight:700;color:var(--danger)">2.10</td><td>100</td><td class="muted" style="font-size:11px">Rina Susanti</td><td><span class="chip chip-red">SP2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–3 dari 5 mahasiswa SP2</div><div class="pg-btns"><button class="pg-btn active">1</button></div></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════
+         SECTION 10: KELULUSAN TEPAT WAKTU
+    ═══════════════════════════════ -->
+    <section id="sec-kelulusan">
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Kelulusan Tepat Waktu</div><div class="sec-div-line" style="transform:scaleX(-1)"></div></div>
+      <div class="sec-heading">Kelulusan Tepat Waktu (KTW)</div>
+      <div class="sec-sub">Monitoring persentase kelulusan tepat waktu per program studi dan jenjang pendidikan</div>
+
+      <div class="grid-4 mb20">
+        <div class="stat-card" style="background:linear-gradient(145deg,#1d6fc4,#1a56db,#073864);box-shadow:0 8px 28px rgba(11,94,168,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>&nbsp;</span><div class="stat-icon">🎓</div></div><div class="stat-lbl">Total Lulusan 2025</div><div class="stat-val">2.348</div><div class="stat-sub">&nbsp;</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#34d399,#10b981,#047857);box-shadow:0 8px 28px rgba(5,150,105,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">78%</span><div class="stat-icon">✅</div></div><div class="stat-lbl">Tepat Waktu ≤8 Semester</div><div class="stat-val">1.831</div><div class="stat-sub">dari total lulusan tahun ini</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#fcd34d,#f59e0b,#b45309);box-shadow:0 8px 28px rgba(217,119,6,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">17.5%</span><div class="stat-icon">⏱</div></div><div class="stat-lbl">Terlambat 9–10 Semester</div><div class="stat-val">412</div><div class="stat-sub">&nbsp;</div></div>
+        <div class="stat-card" style="background:linear-gradient(145deg,#f87171,#ef4444,#b91c1c);box-shadow:0 8px 28px rgba(220,38,38,.35)"><div class="bubble1"></div><div class="bubble2"></div><div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="stat-trend">4.5%</span><div class="stat-icon">⛔</div></div><div class="stat-lbl">Terlambat &gt;10 Semester</div><div class="stat-val">105</div><div class="stat-sub">&nbsp;</div></div>
+      </div>
+
+      <!-- KTW Chart -->
+      <div class="card mb16">
+        <div class="card-hdr">📈 Tren Kelulusan Tepat Waktu per Tahun Akademik</div>
+        <div class="card-sub">Persentase KTW 5 tahun terakhir — target nasional 80%</div>
+        <div style="padding:14px 16px;height:240px;position:relative"><canvas id="cKTW2"></canvas></div>
+      </div>
+
+      <!-- KTW Table -->
+      <div class="card mb24">
+        <div class="tbl-header">
+          <div class="tbl-title">KTW per Program Studi</div>
+          <div class="tbl-actions">
+            <input class="inp" placeholder="Cari program studi..." style="min-width:150px">
+            <select class="sel"><option>Semua Fakultas</option><option>Teknik</option><option>FISIP</option><option>Ekonomi & Bisnis</option></select>
+            <select class="sel"><option>2025/2026</option></select>
+            <button class="btn-exp"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Ekspor</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Program Studi</th><th>Jenjang</th><th>Fakultas</th><th>Total Lulusan</th><th>Tepat Waktu</th><th>Terlambat</th><th>% KTW</th><th>Progress</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="bold">Teknik Informatika</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Teknik</td><td>142</td><td style="color:var(--success);font-weight:700">119</td><td style="color:var(--danger)">23</td><td><span class="chip chip-green">83.8%</span></td><td style="width:120px"><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:83.8%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">2</td><td class="bold">Ilmu Hukum</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Hukum</td><td>188</td><td style="color:var(--success);font-weight:700">160</td><td style="color:var(--danger)">28</td><td><span class="chip chip-green">85.1%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:85.1%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">3</td><td class="bold">Akuntansi</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Ekonomi & Bisnis</td><td>196</td><td style="color:var(--success);font-weight:700">162</td><td style="color:var(--danger)">34</td><td><span class="chip chip-green">82.7%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:82.7%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">4</td><td class="bold">Ilmu Komunikasi</td><td><span class="chip chip-s1">S1</span></td><td class="muted">FISIP</td><td>134</td><td style="color:var(--success);font-weight:700">107</td><td style="color:var(--danger)">27</td><td><span class="chip chip-green">79.9%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:79.9%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">5</td><td class="bold">Pendidikan Biologi</td><td><span class="chip chip-s1">S1</span></td><td class="muted">FKIP</td><td>88</td><td style="color:var(--success);font-weight:700">70</td><td style="color:var(--warn)">18</td><td><span class="chip chip-green">79.5%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:79.5%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">6</td><td class="bold">Teknik Sipil</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Teknik</td><td>118</td><td style="color:var(--warn);font-weight:700">88</td><td style="color:var(--danger)">30</td><td><span class="chip chip-amber">74.6%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:74.6%;background:var(--warn)"></div></div></td></tr>
+              <tr><td class="num">7</td><td class="bold">Manajemen</td><td><span class="chip chip-s1">S1</span></td><td class="muted">Ekonomi & Bisnis</td><td>210</td><td style="color:var(--warn);font-weight:700">155</td><td style="color:var(--danger)">55</td><td><span class="chip chip-amber">73.8%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:73.8%;background:var(--warn)"></div></div></td></tr>
+              <tr><td class="num">8</td><td class="bold">Matematika</td><td><span class="chip chip-s1">S1</span></td><td class="muted">FMIPA</td><td>76</td><td style="color:var(--warn);font-weight:700">51</td><td style="color:var(--danger)">25</td><td><span class="chip chip-amber">67.1%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:67.1%;background:var(--warn)"></div></div></td></tr>
+              <tr><td class="num">9</td><td class="bold">Magister Manajemen</td><td><span class="chip chip-s2">S2</span></td><td class="muted">Ekonomi & Bisnis</td><td>44</td><td style="color:var(--success);font-weight:700">37</td><td style="color:var(--warn)">7</td><td><span class="chip chip-green">84.1%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:84.1%;background:var(--success)"></div></div></td></tr>
+              <tr><td class="num">10</td><td class="bold">Doktor Ilmu Hukum</td><td><span class="chip chip-s3">S3</span></td><td class="muted">Hukum</td><td>22</td><td style="color:var(--warn);font-weight:700">15</td><td style="color:var(--danger)">7</td><td><span class="chip chip-amber">68.2%</span></td><td><div class="ktw-bar-wrap"><div class="ktw-bar" style="width:68.2%;background:var(--warn)"></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="pg-info">1–10 dari 18 prodi</div><div class="pg-btns"><button class="pg-btn active">1</button><button class="pg-btn">2</button></div></div>
+      </div>
+
+    </section>
+
+  </div><!-- /page-content -->
+</main>
+
+<script>
+// ── Chart.js defaults ──
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#64748B';
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 14;
+
+const GRAD = ['rgba(26,86,219,0.85)','rgba(26,86,219,0.7)','rgba(26,86,219,0.55)','rgba(26,86,219,0.4)','rgba(26,86,219,0.25)'];
+
+// Dashboard: Dosen jenjang donut
+new Chart(document.getElementById('cDosen'), {
+  type:'doughnut',
+  data:{
+    labels:['S3','S2','S1','Spesialis/Profesi'],
+    datasets:[{data:[148,156,32,12],backgroundColor:['#1a56db','#10b981','#f59e0b','#8b5cf6'],borderWidth:0,hoverOffset:6}]
+  },
+  options:{cutout:'65%',plugins:{legend:{position:'right'}},maintainAspectRatio:false}
+});
+
+// Dashboard: DO bar
+new Chart(document.getElementById('cDO'), {
+  type:'bar',
+  data:{
+    labels:['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8+'],
+    datasets:[{label:'Mahasiswa Bermasalah',data:[2,1,3,4,5,8,9,12],backgroundColor:'rgba(239,68,68,0.8)',borderRadius:5,barThickness:22}]
+  },
+  options:{scales:{y:{beginAtZero:true,grid:{color:'#F1F5F9'}},x:{grid:{display:false}}},plugins:{legend:{display:false}},maintainAspectRatio:false}
+});
+
+// Dashboard: KTW trend line
+const ktwData = {labels:['2020/2021','2021/2022','2022/2023','2023/2024','2024/2025'],datasets:[
+  {label:'KTW %',data:[71,73,75,76,78],borderColor:'#1a56db',backgroundColor:'rgba(26,86,219,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#1a56db',pointRadius:5},
+  {label:'Target Nasional',data:[80,80,80,80,80],borderColor:'#ef4444',borderDash:[6,4],backgroundColor:'transparent',pointRadius:0,tension:0}
+]};
+new Chart(document.getElementById('cKTW'), {type:'line',data:ktwData,options:{scales:{y:{min:65,max:85,grid:{color:'#F1F5F9'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}},plugins:{legend:{position:'top'}},maintainAspectRatio:false}});
+
+// Aktivitas: SKS per Fakultas bar grouped
+new Chart(document.getElementById('cSKS'), {
+  type:'bar',
+  data:{
+    labels:['Teknik','FMIPA','Ekonomi','Hukum','FISIP','FKIP','Kedokteran'],
+    datasets:[
+      {label:'Ganjil 2024/2025',data:[7.2,8.1,7.8,9.2,7.5,8.0,10.2],backgroundColor:'rgba(26,86,219,0.7)',borderRadius:4,barThickness:16},
+      {label:'Genap 2025/2026',data:[6.8,7.9,8.2,9.5,7.1,7.8,10.5],backgroundColor:'rgba(16,185,129,0.7)',borderRadius:4,barThickness:16}
+    ]
+  },
+  options:{scales:{y:{beginAtZero:true,grid:{color:'#F1F5F9'},title:{display:true,text:'Rata-rata SKS'}},x:{grid:{display:false}}},plugins:{legend:{position:'top'}},maintainAspectRatio:false}
+});
+
+// Aktivitas: Publikasi line
+new Chart(document.getElementById('cPub'), {
+  type:'bar',
+  data:{
+    labels:['2020','2021','2022','2023','2024'],
+    datasets:[
+      {label:'Nasional (Sinta)',data:[42,55,61,78,84],backgroundColor:'rgba(26,86,219,0.75)',borderRadius:5,barThickness:22},
+      {label:'Internasional (Scopus/WoS)',data:[18,22,29,35,41],backgroundColor:'rgba(16,185,129,0.75)',borderRadius:5,barThickness:22}
+    ]
+  },
+  options:{scales:{y:{beginAtZero:true,grid:{color:'#F1F5F9'}},x:{grid:{display:false}}},plugins:{legend:{position:'top'}},maintainAspectRatio:false}
+});
+
+// KTW Section chart
+new Chart(document.getElementById('cKTW2'), {type:'line',data:ktwData,options:{scales:{y:{min:65,max:85,grid:{color:'#F1F5F9'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}},plugins:{legend:{position:'top'}},maintainAspectRatio:false}});
+
+// ── Bimbingan Grafik ──
+const bimbData = [
+  {nm:'Agus Prasetyo, M.T.',   total:19, color:'#ef4444'},
+  {nm:'Dr. Ahmad Fauzi, M.Si.',total:17, color:'#ef4444'},
+  {nm:'Dr. Iwan Saputra',      total:16, color:'#ef4444'},
+  {nm:'Prof. Hendra Wijaya',   total:11, color:'#10b981'},
+  {nm:'Rina Susanti, M.Hum.',  total:9,  color:'#10b981'},
+  {nm:'Budi Santoso, M.Eng.',  total:8,  color:'#10b981'},
+  {nm:'Dewi Kurniawati, M.Sc.',total:6,  color:'#10b981'},
+  {nm:'Nining Hartati, M.Pd.', total:4,  color:'#10b981'},
+  {nm:'Siti Rahayu, S.Pd.',    total:2,  color:'#f59e0b'},
+];
+const MAX = 20;
+const gEl = document.getElementById('bimbGrafik');
+bimbData.forEach(d=>{
+  const pct = (d.total/MAX*100).toFixed(0);
+  const catCls = d.color==='#ef4444'?'chip-red':d.color==='#10b981'?'chip-green':'chip-amber';
+  const catLbl = d.color==='#ef4444'?'Tinggi':d.color==='#10b981'?'Ideal':'Rendah';
+  gEl.innerHTML += `<div class="bimb-row">
+    <div class="bimb-nm">${d.nm}</div>
+    <div class="bimb-bar-wrap"><div class="bimb-bar" style="width:${pct}%;background:${d.color}"></div></div>
+    <div class="bimb-num" style="color:${d.color}">${d.total}</div>
+    <span class="bimb-badge chip ${catCls}">${catLbl}</span>
+  </div>`;
+});
+
+// ── Sidebar active on scroll ──
+const sections = document.querySelectorAll('section[id]');
+const navItems = document.querySelectorAll('.nav-item');
+const breadLabel = document.getElementById('breadLabel');
+const labelMap = {
+  'sec-dashboard':'Dashboard',
+  'sec-dosen':'Data Dosen',
+  'sec-analisis':'Analisis Kepegawaian',
+  'sec-aktivitas':'Aktivitas Dosen',
+  'sec-beban':'Beban Bimbingan',
+  'sec-publikasi':'EWS Publikasi',
+  'sec-mahasiswa':'Data Mahasiswa',
+  'sec-anomali':'Anomali Status UKT',
+  'sec-ews':'Early Warning DO',
+  'sec-kelulusan':'Kelulusan Tepat Waktu',
+};
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      navItems.forEach(n=>{
+        n.classList.toggle('active',n.getAttribute('href')==='#'+id);
+      });
+      if(breadLabel) breadLabel.textContent = labelMap[id]||id;
+    }
+  });
+},{rootMargin:'-52px 0px -60% 0px',threshold:0});
+sections.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
